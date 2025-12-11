@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>槐荫区排水设施相关作业备案管理系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f9fc;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1a6dbe 0%, #0a4c8c 100%);
+            color: white;
+            padding: 25px 30px;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo {
+            font-size: 2.5rem;
+            color: #a3d0ff;
+        }
+        
+        .title h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+        
+        .title p {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+        
+        .doc-info {
+            text-align: right;
+        }
+        
+        .doc-info div {
+            margin-bottom: 5px;
+            font-size: 0.95rem;
+        }
+        
+        .function-buttons {
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background-color: #1a6dbe;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #0d5ba8;
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #1e7e34;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #545b62;
+            transform: translateY(-2px);
+        }
+        
+        .main-content {
+            padding: 30px;
+        }
+        
+        .section-title {
+            font-size: 1.4rem;
+            color: #1a6dbe;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e9f2fb;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            font-size: 1.2rem;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: #1a6dbe;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(26, 109, 190, 0.1);
+        }
+        
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 30px;
+            border: 1px solid #e0e6ef;
+            border-radius: 8px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            background-color: #f0f7ff;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #1a6dbe;
+            border-bottom: 2px solid #d0e3ff;
+        }
+        
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        tr:hover {
+            background-color: #f9fbfe;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-approved {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+        
+        footer {
+            background-color: #f8fafc;
+            padding: 20px 30px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #eee;
+            font-size: 0.9rem;
+        }
+        
+        .records-section {
+            margin-top: 40px;
+        }
+        
+        .records-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 20vw;
+            color: rgba(26, 109, 190, 0.03);
+            z-index: -1;
+            pointer-events: none;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background-color: #28a745;
+            color: white;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateX(150%);
+            transition: transform 0.5s ease;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .doc-info {
+                text-align: left;
+            }
+            
+            .function-buttons {
+                justify-content: flex-start;
+                flex-wrap: wrap;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .records-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="watermark">槐荫水务</div>
+    
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo">
+                        <i class="fas fa-water"></i>
+                    </div>
+                    <div class="title">
+                        <h1>槐荫区排水设施相关作业备案管理系统</h1>
+                        <p>规范作业流程 · 保障设施安全 · 提升管理效率</p>
+                    </div>
+                </div>
+                <div class="doc-info">
+                    <div>济南市槐荫区水务局</div>
+                </div>
+            </div>
+            
+            <div class="function-buttons">
+                <button class="btn btn-primary" id="exportWord">
+                    <i class="fas fa-file-word"></i> 导出Word文档
+                </button>
+                <button class="btn btn-success" id="exportExcel">
+                    <i class="fas fa-file-excel"></i> 导出Excel表格
+                </button>
+                <button class="btn btn-secondary" id="printForm">
+                    <i class="fas fa-print"></i> 打印备案表
+                </button>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <div class="form-section">
+                <h2 class="section-title">
+                    <i class="fas fa-edit"></i> 备案信息填写
+                </h2>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="companyName">作业单位名称</label>
+                        <input type="text" id="companyName" value="中建（济南）投资建设有限公司" readonly>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="recordNumber">备案编号（水务局填写）</label>
+                        <input type="text" id="recordNumber" placeholder="由水务局填写">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="recordDate">备案日期</label>
+                        <input type="date" id="recordDate" value="2024-06-15">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="contactPerson">联系人</label>
+                        <input type="text" id="contactPerson" placeholder="请输入联系人姓名">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="contactPosition">职务</label>
+                        <input type="text" id="contactPosition" placeholder="请输入联系人职务">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="contactPhone">联系电话</label>
+                        <input type="tel" id="contactPhone" placeholder="请输入联系电话">
+                    </div>
+                    
+                    <div class="form-group full-width">
+                        <label>作业类型（可多选）</label>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="workType1" value="清淤检测" checked>
+                                <label for="workType1">清淤检测</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="workType2" value="气囊封堵">
+                                <label for="workType2">气囊封堵</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="workType3" value="应急抢修">
+                                <label for="workType3">应急抢修</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="workType4" value="其他">
+                                <label for="workType4">其他</label>
+                                <input type="text" id="otherWorkType" placeholder="请注明" style="width: 150px; margin-left: 5px;">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="startDate">计划开始时间</label>
+                        <input type="datetime-local" id="startDate">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="endDate">计划结束时间</label>
+                        <input type="datetime-local" id="endDate">
+                    </div>
+                    
+                    <div class="form-group full-width">
+                        <label for="workLocation">作业地点</label>
+                        <textarea id="workLocation" rows="3" placeholder="请输入具体路段/设施位置（可附图说明）"></textarea>
+                    </div>
+                    
+                    <div class="form-group full-width">
+                        <label for="workContent">作业内容及范围</label>
+                        <textarea id="workContent" rows="4" placeholder="详细说明作业内容、涉及排水设施类型（管道、检查井等）、影响范围及长度/数量"></textarea>
+                    </div>
+                    
+                    <div class="form-group full-width">
+                        <label for="techPlan">技术方案摘要</label>
+                        <textarea id="techPlan" rows="4" placeholder="主要工艺、设备、技术措施及对排水设施的保护方案"></textarea>
+                    </div>
+                    
+                    <div class="form-group full-width">
+                        <label for="emergencyPlan">应急预案</label>
+                        <textarea id="emergencyPlan" rows="4" placeholder="突发状况（如管道破裂、水流异常等）应对措施及责任人"></textarea>
+                    </div>
+                    
+                    <div class="form-group full-width">
+                        <label>提交材料清单</label>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="material1" value="作业方案全文">
+                                <label for="material1">作业方案全文</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="material2" value="应急预案">
+                                <label for="material2">应急预案</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="material3" value="单位资质证明">
+                                <label for="material3">单位资质证明</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="material4" value="现场示意图">
+                                <label for="material4">现场示意图</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="material5" value="其他">
+                                <label for="material5">其他</label>
+                                <input type="text" id="otherMaterial" placeholder="请注明" style="width: 150px; margin-left: 5px;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group" style="text-align: center; margin-top: 30px;">
+                    <button class="btn btn-primary" id="submitForm" style="padding: 12px 40px; font-size: 1.1rem;">
+                        <i class="fas fa-paper-plane"></i> 提交备案信息
+                    </button>
+                </div>
+            </div>
+            
+            <div class="records-section">
+                <div class="records-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-list-alt"></i> 备案记录查询
+                    </h2>
+                    <div>
+                        <input type="text" id="searchRecord" placeholder="搜索备案编号或作业地点" style="padding: 10px 15px; width: 250px;">
+                        <button class="btn btn-secondary" id="searchBtn">
+                            <i class="fas fa-search"></i> 搜索
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <table id="recordsTable">
+                        <thead>
+                            <tr>
+                                <th>备案编号</th>
+                                <th>作业单位</th>
+                                <th>作业类型</th>
+                                <th>作业地点</th>
+                                <th>计划时间</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recordsBody">
+                            <!-- 记录将通过JavaScript动态添加 -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="btn btn-secondary" id="clearRecords">
+                        <i class="fas fa-trash-alt"></i> 清空测试数据
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>济南市槐荫区水务局 版权所有 &copy; 2025</p>
+            <p>联系电话：0531-87585579 | 地址：济南市槐荫区北小辛庄西街59号</p>
+            <p>本系统仅用于排水设施相关作业备案管理，所有信息将按规定存档</p>
+        </footer>
+    </div>
+    
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notificationText">操作成功！</span>
+    </div>
+
+    <script>
+        // 初始化一些示例数据
+        const sampleRecords = [
+            {
+                id: "BY202406001",
+                company: "中建（济南）投资建设有限公司",
+                type: "清淤检测",
+                location: "槐荫区经十路排水管道",
+                startDate: "2024-06-10",
+                endDate: "2024-06-12",
+                status: "已批准",
+                contactPerson: "张明",
+                contactPhone: "13800138001"
+            },
+            {
+                id: "BY202406002",
+                company: "中建（济南）投资建设有限公司",
+                type: "应急抢修",
+                location: "槐荫区阳光新路检查井",
+                startDate: "2024-06-05",
+                endDate: "2024-06-05",
+                status: "已批准",
+                contactPerson: "李华",
+                contactPhone: "13900139002"
+            },
+            {
+                id: "BY202406003",
+                company: "中建（济南）投资建设有限公司",
+                type: "气囊封堵",
+                location: "槐荫区段兴西路管道",
+                startDate: "2024-06-18",
+                endDate: "2024-06-20",
+                status: "待审核",
+                contactPerson: "王刚",
+                contactPhone: "13700137003"
+            }
+        ];
+
+        // 显示通知
+        function showNotification(message, isSuccess = true) {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notificationText');
+            
+            notificationText.textContent = message;
+            notification.style.backgroundColor = isSuccess ? '#28a745' : '#dc3545';
+            
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // 加载记录到表格
+        function loadRecordsToTable() {
+            const recordsBody = document.getElementById('recordsBody');
+            recordsBody.innerHTML = '';
+            
+            const records = JSON.parse(localStorage.getItem('waterRecords')) || sampleRecords;
+            
+            records.forEach(record => {
+                const row = document.createElement('tr');
+                
+                // 状态徽章
+                let statusBadge = '';
+                if (record.status === '已批准') {
+                    statusBadge = '<span class="status-badge status-approved">已批准</span>';
+                } else if (record.status === '待审核') {
+                    statusBadge = '<span class="status-badge status-pending">待审核</span>';
+                }
+                
+                row.innerHTML = `
+                    <td>${record.id}</td>
+                    <td>${record.company}</td>
+                    <td>${record.type}</td>
+                    <td>${record.location}</td>
+                    <td>${record.startDate} 至 ${record.endDate}</td>
+                    <td>${statusBadge}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary btn-sm" onclick="viewRecord('${record.id}')">
+                                <i class="fas fa-eye"></i> 查看
+                            </button>
+                            <button class="btn btn-success btn-sm" onclick="exportRecord('${record.id}')">
+                                <i class="fas fa-download"></i> 导出
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                recordsBody.appendChild(row);
+            });
+        }
+
+        // 查看记录详情
+        function viewRecord(recordId) {
+            const records = JSON.parse(localStorage.getItem('waterRecords')) || sampleRecords;
+            const record = records.find(r => r.id === recordId);
+            
+            if (record) {
+                alert(`备案编号：${record.id}\n作业单位：${record.company}\n作业类型：${record.type}\n作业地点：${record.location}\n计划时间：${record.startDate} 至 ${record.endDate}\n状态：${record.status}\n联系人：${record.contactPerson}\n联系电话：${record.contactPhone}`);
+            }
+        }
+
+        // 导出单个记录
+        function exportRecord(recordId) {
+            const records = JSON.parse(localStorage.getItem('waterRecords')) || sampleRecords;
+            const record = records.find(r => r.id === recordId);
+            
+            if (record) {
+                // 创建Excel工作表
+                const ws = XLSX.utils.json_to_sheet([record]);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "备案记录");
+                
+                // 导出Excel文件
+                XLSX.writeFile(wb, `排水设施作业备案_${recordId}.xlsx`);
+                showNotification(`成功导出记录 ${recordId}`);
+            }
+        }
+
+        // 导出所有记录到Excel
+        document.getElementById('exportExcel').addEventListener('click', function() {
+            const records = JSON.parse(localStorage.getItem('waterRecords')) || sampleRecords;
+            
+            if (records.length === 0) {
+                showNotification("没有可导出的记录", false);
+                return;
+            }
+            
+            // 创建Excel工作表
+            const ws = XLSX.utils.json_to_sheet(records);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "备案记录");
+            
+            // 导出Excel文件
+            XLSX.writeFile(wb, "槐荫区排水设施作业备案记录.xlsx");
+            showNotification("成功导出所有备案记录到Excel文件");
+        });
+
+        // 导出Word文档（模拟）
+        document.getElementById('exportWord').addEventListener('click', function() {
+            // 收集表单数据
+            const companyName = document.getElementById('companyName').value;
+            const contactPerson = document.getElementById('contactPerson').value || "未填写";
+            const contactPosition = document.getElementById('contactPosition').value || "未填写";
+            const contactPhone = document.getElementById('contactPhone').value || "未填写";
+            
+            // 获取作业类型
+            let workTypes = [];
+            if (document.getElementById('workType1').checked) workTypes.push("清淤检测");
+            if (document.getElementById('workType2').checked) workTypes.push("气囊封堵");
+            if (document.getElementById('workType3').checked) workTypes.push("应急抢修");
+            if (document.getElementById('workType4').checked) {
+                const otherType = document.getElementById('otherWorkType').value;
+                workTypes.push(otherType || "其他");
+            }
+            
+            // 创建Word文档内容
+            const wordContent = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head>
+                    <meta charset='UTF-8'>
+                    <title>槐荫区排水设施相关作业备案表</title>
+                    <style>
+                        body { font-family: 'Microsoft YaHei', sans-serif; line-height: 1.5; }
+                        h1 { text-align: center; color: #1a6dbe; }
+                        table { border-collapse: collapse; width: 100%; margin: 20px 0; }
+                        th, td { border: 1px solid #ddd; padding: 10px; }
+                        th { background-color: #f0f7ff; }
+                    </style>
+                </head>
+                <body>
+                    <h1>槐荫区排水设施相关作业备案表</h1>
+                    <table>
+                        <tr>
+                            <th colspan="2">作业单位信息</th>
+                        </tr>
+                        <tr>
+                            <td width="30%">单位名称</td>
+                            <td>${companyName}</td>
+                        </tr>
+                        <tr>
+                            <td>联系人</td>
+                            <td>${contactPerson}</td>
+                        </tr>
+                        <tr>
+                            <td>职务</td>
+                            <td>${contactPosition}</td>
+                        </tr>
+                        <tr>
+                            <td>联系电话</td>
+                            <td>${contactPhone}</td>
+                        </tr>
+                        <tr>
+                            <th colspan="2">作业基本信息</th>
+                        </tr>
+                        <tr>
+                            <td>作业类型</td>
+                            <td>${workTypes.join('、')}</td>
+                        </tr>
+                        <tr>
+                            <td>计划作业时间</td>
+                            <td>${document.getElementById('startDate').value || '未填写'} 至 ${document.getElementById('endDate').value || '未填写'}</td>
+                        </tr>
+                        <tr>
+                            <td>作业地点</td>
+                            <td>${document.getElementById('workLocation').value || '未填写'}</td>
+                        </tr>
+                    </table>
+                    <p><strong>注：</strong>此文档为系统自动生成，详细备案表请填写完整信息后导出。</p>
+                    <p>生成时间：${new Date().toLocaleString()}</p>
+                </body>
+                </html>
+            `;
+            
+            // 创建Blob对象并下载
+            const blob = new Blob(['\ufeff', wordContent], {
+                type: 'application/msword'
+            });
+            
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = '槐荫区排水设施作业备案表.doc';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            showNotification("成功生成Word文档");
+        });
+
+        // 打印备案表
+        document.getElementById('printForm').addEventListener('click', function() {
+            window.print();
+        });
+
+        // 提交表单
+        document.getElementById('submitForm').addEventListener('click', function() {
+            // 验证必要字段
+            const contactPerson = document.getElementById('contactPerson').value;
+            const contactPhone = document.getElementById('contactPhone').value;
+            const workLocation = document.getElementById('workLocation').value;
+            
+            if (!contactPerson || !contactPhone || !workLocation) {
+                showNotification("请填写联系人、联系电话和作业地点等必要信息", false);
+                return;
+            }
+            
+            // 生成备案编号
+            const now = new Date();
+            const recordId = `BY${now.getFullYear()}${(now.getMonth()+1).toString().padStart(2, '0')}${now.getDate().toString().padStart(2, '0')}${Math.floor(Math.random()*90+10)}`;
+            
+            // 获取作业类型
+            let workTypes = [];
+            if (document.getElementById('workType1').checked) workTypes.push("清淤检测");
+            if (document.getElementById('workType2').checked) workTypes.push("气囊封堵");
+            if (document.getElementById('workType3').checked) workTypes.push("应急抢修");
+            if (document.getElementById('workType4').checked) {
+                const otherType = document.getElementById('otherWorkType').value;
+                workTypes.push(otherType || "其他");
+            }
+            
+            // 创建新记录
+            const newRecord = {
+                id: recordId,
+                company: document.getElementById('companyName').value,
+                type: workTypes.join('、'),
+                location: workLocation,
+                startDate: document.getElementById('startDate').value.split('T')[0] || "未填写",
+                endDate: document.getElementById('endDate').value.split('T')[0] || "未填写",
+                status: "待审核",
+                contactPerson: contactPerson,
+                contactPhone: contactPhone,
+                submitDate: new Date().toISOString().split('T')[0]
+            };
+            
+            // 保存到本地存储
+            let records = JSON.parse(localStorage.getItem('waterRecords')) || sampleRecords;
+            records.unshift(newRecord); // 添加到开头
+            localStorage.setItem('waterRecords', JSON.stringify(records));
+            
+            // 更新表格
+            loadRecordsToTable();
+            
+            // 显示成功消息
+            showNotification(`备案信息提交成功！备案编号：${recordId}`);
+            
+            // 自动填充备案编号
+            document.getElementById('recordNumber').value = recordId;
+        });
+
+        // 搜索记录
+        document.getElementById('searchBtn').addEventListener('click', function() {
+            const searchTerm = document.getElementById('searchRecord').value.toLowerCase();
+            const records = JSON.parse(localStorage.getItem('waterRecords')) || sampleRecords;
+            const filteredRecords = records.filter(record => 
+                record.id.toLowerCase().includes(searchTerm) || 
+                record.location.toLowerCase().includes(searchTerm)
+            );
+            
+            const recordsBody = document.getElementById('recordsBody');
+            recordsBody.innerHTML = '';
+            
+            if (filteredRecords.length === 0) {
+                recordsBody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 30px;">未找到匹配的记录</td></tr>';
+                return;
+            }
+            
+            filteredRecords.forEach(record => {
+                const row = document.createElement('tr');
+                
+                let statusBadge = '';
+                if (record.status === '已批准') {
+                    statusBadge = '<span class="status-badge status-approved">已批准</span>';
+                } else if (record.status === '待审核') {
+                    statusBadge = '<span class="status-badge status-pending">待审核</span>';
+                }
+                
+                row.innerHTML = `
+                    <td>${record.id}</td>
+                    <td>${record.company}</td>
+                    <td>${record.type}</td>
+                    <td>${record.location}</td>
+                    <td>${record.startDate} 至 ${record.endDate}</td>
+                    <td>${statusBadge}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary btn-sm" onclick="viewRecord('${record.id}')">
+                                <i class="fas fa-eye"></i> 查看
+                            </button>
+                            <button class="btn btn-success btn-sm" onclick="exportRecord('${record.id}')">
+                                <i class="fas fa-download"></i> 导出
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                recordsBody.appendChild(row);
+            });
+        });
+
+        // 清空测试数据
+        document.getElementById('clearRecords').addEventListener('click', function() {
+            if (confirm("确定要清空所有备案记录吗？此操作不可撤销。")) {
+                localStorage.removeItem('waterRecords');
+                loadRecordsToTable();
+                showNotification("已清空所有备案记录");
+            }
+        });
+
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            // 设置默认日期
+            const today = new Date().toISOString().split('T')[0];
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 2);
+            const tomorrowStr = tomorrow.toISOString().split('T')[0];
+            
+            document.getElementById('startDate').value = today + 'T09:00';
+            document.getElementById('endDate').value = tomorrowStr + 'T18:00';
+            
+            // 加载记录
+            loadRecordsToTable();
+            
+            // 显示欢迎消息
+            setTimeout(() => {
+                showNotification("欢迎使用槐荫区排水设施作业备案管理系统");
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
